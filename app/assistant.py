@@ -7,6 +7,18 @@ def install(app):
     from app.teacher import auth
     from app.methodist_ai import install as install_methodist,enabled
     install_methodist(app)
+    @app.middleware('http')
+    async def materials_pause_gate(request,call_next):
+        path=request.url.path
+        if path.startswith('/teacher/'):
+            if request.method not in ('GET','HEAD'):
+                return JSONResponse({'detail':'Создание и проверка материалов временно отключены.'},status_code=503)
+            readable=(path=='/teacher/materials' and not request.query_params.get('tab')) or (path.startswith('/teacher/materials/') and path.endswith('/download'))
+            if not readable:
+                u=current_user(request)
+                if not u: return RedirectResponse('/login',303)
+                return page(request,'materials-paused',user=u,page_title='Раздел на паузе')
+        return await call_next(request)
     def owned(identifier,u):
         with db() as c:
             row=c.execute('SELECT * FROM teacher_materials WHERE id=%s AND user_id=%s',(identifier,u['id'])).fetchone()

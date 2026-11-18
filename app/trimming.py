@@ -54,6 +54,8 @@ def install(app):
                 conn.execute("SELECT pg_advisory_xact_lock(%s)",(user["id"],))
                 row=conn.execute("SELECT * FROM audio_recordings WHERE id=%s AND user_id=%s FOR UPDATE",(identifier,user["id"])).fetchone()
                 if not row: raise HTTPException(404,"Recording not found")
+                from app.asr_queue import assert_editable
+                assert_editable(conn,identifier)
                 if mode!="trim": raise ValueError("Восстановление исходника недоступно. Храним только сохранённый фрагмент.")
                 try: a=parse_time(start); z=parse_time(end)
                 except ValueError: raise ValueError("Укажите время в формате минуты:секунды, например 1:25.")
@@ -123,6 +125,8 @@ def install(app):
                 conn.execute("SELECT pg_advisory_xact_lock(%s)",(user["id"],))
                 row=conn.execute("SELECT id FROM audio_recordings WHERE id=%s AND user_id=%s FOR UPDATE",(identifier,user["id"])).fetchone()
                 if not row: raise HTTPException(404,"Recording not found")
+                from app.asr_queue import assert_editable
+                assert_editable(conn,identifier)
                 for suffix in [".mp3",".trim.mp3",".wave.json"]:
                     source=folder/(str(identifier)+suffix)
                     if source.exists():

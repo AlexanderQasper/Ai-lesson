@@ -1,0 +1,26 @@
+services:
+  asr-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.asr-worker
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - materials:/data:ro
+      - ./.asr-cache/whisper:/cache/whisper:ro
+    networks: [private]
+    depends_on:
+      postgres: {condition: service_healthy}
+      backend: {condition: service_healthy}
+    mem_limit: 3g
+    cpus: 2.0
+    pids_limit: 256
+    read_only: true
+    tmpfs: [/tmp:size=512m]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}

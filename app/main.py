@@ -41,6 +41,8 @@ async def lifespan(app):
     initialize_trimming()
     from app.teacher import initialize as initialize_teacher
     initialize_teacher()
+    from app.asr_queue import initialize as initialize_asr_queue
+    initialize_asr_queue()
     yield
 
 app = FastAPI(title="Lesson AI", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
@@ -153,3 +155,6 @@ from app.assistant import install as install_assistant
 install_assistant(app)
 from app.teacher import install as install_teacher
 install_teacher(app)
+
+from app.asr_queue import install as install_asr_queue
+install_asr_queue(app)

@@ -1,0 +1,7 @@
+<div class="asr-controls" data-asr-recording="{{recording.id}}" style="margin:18px 0;padding:16px;background:#eef7f9;border-radius:12px">
+<form action="/recordings/{{recording.id}}/transcribe" method="post" data-asr-start><input type="hidden" name="csrf" value="{{user.csrf}}"><button type="submit" class="secondary" data-asr-button>Распознать урок</button> <button type="button" class="secondary" data-asr-cancel hidden>Отменить</button></form>
+<p class="small" data-asr-status role="status" aria-live="polite">Локальное распознавание полного урока. Без оплаты API.</p>
+<progress data-asr-progress max="100" value="0" hidden aria-label="Прогресс распознавания" style="width:100%;accent-color:#269faf"></progress>
+<a class="download" data-asr-result href="/recordings/{{recording.id}}/transcript" hidden>Открыть черновик →</a>
+<p class="small">Whisper large-v3-turbo · без разделения голосов. Текст нужно сверить с записью; обработка может занять десятки минут.</p>
+</div>
